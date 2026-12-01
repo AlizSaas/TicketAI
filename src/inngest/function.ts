@@ -142,12 +142,13 @@ Description: ${ticket.description}`
       ...extractKeywords(ticket.description)
     ];
 
-    // Run the AI analysis in a durable step; fall back to defaults so the ticket is still routed
-    const analysis = await step.run("analyze-ticket", async () => {
-      return analyzeTicket({
-        title: ticket.title,
-        description: ticket.description,
-      });
+    // Run the AI analysis; the agent itself uses step tooling internally for
+    // durability, so it must NOT be wrapped in another step.run (nesting
+    // step.* calls is unsupported and causes "NESTING_STEPS" errors).
+    // Fall back to defaults so the ticket is still routed if analysis fails.
+    const analysis = await analyzeTicket({
+      title: ticket.title,
+      description: ticket.description,
     });
     console.log("AI analysis response:", analysis);
 
